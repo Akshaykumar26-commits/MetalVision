@@ -2,9 +2,7 @@
 
 Pipeline: grayscale -> CLAHE contrast -> Otsu threshold -> morphological clean-up.
 
-Each function below has a docstring that says WHAT to do. The lines marked
-TODO(you) are the learning part: type them yourself, run the test, and make sure
-you can explain each one in an interview.
+Run the tests with: python -m pytest -q
 """
 
 from __future__ import annotations
@@ -27,10 +25,10 @@ def preprocess(gray: np.ndarray, use_clahe: bool = True) -> np.ndarray:
     histogram in small tiles instead of over the whole image, and the 'clip limit'
     stops it from amplifying noise.
     """
-    # TODO(you): if use_clahe is False, return `gray` unchanged.
-    # TODO(you): create `clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))`
-    #            and return `clahe.apply(gray)`.
-    raise NotImplementedError
+    if not use_clahe:
+        return gray
+    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+    return clahe.apply(gray)
 
 
 def segment(gray: np.ndarray) -> np.ndarray:
@@ -40,13 +38,14 @@ def segment(gray: np.ndarray) -> np.ndarray:
     Otsu's method picks the threshold that best separates two intensity groups
     by minimising the within-class variance, so no manual threshold is needed.
     """
-    # TODO(you): blur lightly first to suppress noise: cv2.GaussianBlur(gray, (5, 5), 0)
-    # TODO(you): threshold with Otsu, inverted so dark boundaries become white:
-    #            _, mask = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-    # TODO(you): remove tiny specks with a morphological opening using a 3x3 kernel:
-    #            kernel = np.ones((3, 3), np.uint8); cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
-    # TODO(you): return the cleaned mask (dtype uint8, values 0 or 255).
-    raise NotImplementedError
+    # Light blur to suppress speckle noise before thresholding.
+    blur = cv2.GaussianBlur(gray, (5, 5), 0)
+    # Otsu picks the threshold itself; INV makes dark boundaries white (255).
+    _, mask = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    # Morphological opening removes white specks smaller than the 3x3 kernel.
+    kernel = np.ones((3, 3), np.uint8)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
+    return mask
 
 
 def make_synthetic_grid(size: int = 200, spacing: int = 40, thickness: int = 3) -> np.ndarray:
