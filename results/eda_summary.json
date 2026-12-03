@@ -1,0 +1,91 @@
+{
+  "n_images": 1800,
+  "images_per_class": {
+    "crazing": 300,
+    "inclusion": 300,
+    "patches": 300,
+    "pitted_surface": 300,
+    "rolled-in_scale": 300,
+    "scratches": 300
+  },
+  "image_shapes": {
+    "(200, 200, 3)": 1800
+  },
+  "jpg_with_identical_channels": 1800,
+  "exact_duplicate_groups": 1,
+  "filename_vs_xml_label_mismatches": 188,
+  "per_class": {
+    "crazing": {
+      "mean_intensity": 141.1,
+      "mean_within_image_std": 29.1,
+      "n_boxes": 694,
+      "boxes_per_image_mean": 2.31,
+      "boxes_per_image_max": 5,
+      "box_area_fraction_median": 0.211,
+      "box_area_fraction_p10_p90": [
+        0.115,
+        0.379
+      ]
+    },
+    "inclusion": {
+      "mean_intensity": 106.4,
+      "mean_within_image_std": 13.0,
+      "n_boxes": 884,
+      "boxes_per_image_mean": 2.95,
+      "boxes_per_image_max": 9,
+      "box_area_fraction_median": 0.045,
+      "box_area_fraction_p10_p90": [
+        0.014,
+        0.186
+      ]
+    },
+    "patches": {
+      "mean_intensity": 132.5,
+      "mean_within_image_std": 54.2,
+      "n_boxes": 873,
+      "boxes_per_image_mean": 2.91,
+      "boxes_per_image_max": 8,
+      "box_area_fraction_median": 0.092,
+      "box_area_fraction_p10_p90": [
+        0.028,
+        0.278
+      ]
+    },
+    "pitted_surface": {
+      "mean_intensity": 176.7,
+      "mean_within_image_std": 26.7,
+      "n_boxes": 489,
+      "boxes_per_image_mean": 1.63,
+      "boxes_per_image_max": 5,
+      "box_area_fraction_median": 0.512,
+      "box_area_fraction_p10_p90": [
+        0.075,
+        0.961
+      ]
+    },
+    "rolled-in_scale": {
+      "mean_intensity": 117.9,
+      "mean_within_image_std": 16.1,
+      "n_boxes": 628,
+      "boxes_per_image_mean": 2.09,
+      "boxes_per_image_max": 4,
+      "box_area_fraction_median": 0.123,
+      "box_area_fraction_p10_p90": [
+        0.045,
+        0.277
+      ]
+    },
+    "scratches": {
+      "mean_intensity": 95.1,
+      "mean_within_image_std": 21.7,
+      "n_boxes": 621,
+      "boxes_per_image_mean": 2.07,
+      "boxes_per_image_max": 5,
+      "box_area_fraction_median": 0.07,
+      "box_area_fraction_p10_p90": [
+        0.023,
+        0.163
+      ]
+    }
+  }
+}
