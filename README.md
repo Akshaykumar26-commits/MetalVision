@@ -14,8 +14,8 @@ Grain-size measurement and surface-defect inspection are routine in a steel plan
 
 | # | Module | Method | Status |
 |---|---|---|---|
-| 1 | Grain-size analyser | OpenCV (CLAHE, Otsu, morphology) + ASTM E112 linear intercept | planned |
-| 2 | Surface-defect classifier | PyTorch transfer learning (ResNet18 / MobileNetV2) on NEU surface-defect data | planned |
+| 1 | Grain-size analyser | OpenCV (CLAHE, Otsu, morphology) + ASTM E112 linear intercept | code done; real-image validation pending |
+| 2 | Surface-defect classifier | PyTorch: baseline CNN done, transfer learning (ResNet18 / MobileNetV2) next, on NEU surface-defect data | in progress |
 | 3 | Surface-defect detector | YOLOv8n on NEU-DET | planned |
 | 4 | Demo app | Streamlit | planned |
 | 5 | LLM defect-report assistant | Prompted LLM + small RAG, JSON output, guardrails, evaluation harness | planned |
@@ -26,7 +26,7 @@ Grain-size measurement and surface-defect inspection are routine in a steel plan
 | Experiment | Metric | Value |
 |---|---|---|
 | Grain size vs ImageJ | mean absolute error (ASTM G) | _to be measured_ |
-| Defect classifier (test set) | accuracy / macro-F1 | _to be measured_ |
+| Defect classifier, baseline CNN from scratch (270-image test set, seed 42) | accuracy / macro-F1 | 97.8 % / 0.978 ([EXP-006](docs/experiments_log.md)) |
 | Defect detector | mAP@0.5 / mAP@0.5:0.95 | _to be measured_ |
 | LLM assistant | JSON validity / hallucination rate | _to be measured_ |
 

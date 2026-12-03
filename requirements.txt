@@ -5,3 +5,8 @@ matplotlib
 pandas
 pyyaml
 pytest
+scikit-learn
+# PyTorch: on a CPU-only machine install with
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
