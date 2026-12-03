@@ -1,0 +1,12 @@
+# Transfer learning: ImageNet-pretrained mobilenet_v2, all layers fine-tuned, no augmentation (issue #7)
+name: mobilenet_v2_seed44
+model: mobilenet_v2
+pretrained: true
+seed: 44
+split_file: splits/neu_seed42.json   # same split for every run; only the training seed changes
+image_size: 200
+augment: false
+batch_size: 32
+lr: 0.0003
+epochs: 15
+patience: 5

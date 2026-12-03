@@ -1,0 +1,107 @@
+{
+  "name": "baseline_cnn_seed43",
+  "model": "baseline_cnn",
+  "seed": 43,
+  "device": "cpu",
+  "augment": false,
+  "parameters": 98166,
+  "n_train": 1259,
+  "n_val": 270,
+  "n_test": 270,
+  "best_epoch": 17,
+  "epochs_run": 25,
+  "best_val_macro_f1": 0.9816930649507781,
+  "final_train_acc": 0.9642573471008737,
+  "final_val_acc": 0.9814814814814815,
+  "train_minus_val_acc_at_best": -0.01722413438060777,
+  "test": {
+    "accuracy": 0.9851851851851852,
+    "macro_precision": 0.9859601449275361,
+    "macro_recall": 0.9851851851851853,
+    "macro_f1": 0.985258956942538,
+    "per_class": {
+      "crazing": {
+        "precision": 0.9782608695652174,
+        "recall": 1.0,
+        "f1": 0.989010989010989
+      },
+      "inclusion": {
+        "precision": 0.9375,
+        "recall": 1.0,
+        "f1": 0.967741935483871
+      },
+      "patches": {
+        "precision": 1.0,
+        "recall": 0.9777777777777777,
+        "f1": 0.9887640449438202
+      },
+      "pitted_surface": {
+        "precision": 1.0,
+        "recall": 0.9555555555555556,
+        "f1": 0.9772727272727273
+      },
+      "rolled-in_scale": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "scratches": {
+        "precision": 1.0,
+        "recall": 0.9777777777777777,
+        "f1": 0.9887640449438202
+      }
+    },
+    "confusion_matrix": [
+      [
+        45,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        45,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        44,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        43,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        45,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        44
+      ]
+    ]
+  },
+  "test_loss": 0.05423699827105911,
+  "seconds": 458.0
+}

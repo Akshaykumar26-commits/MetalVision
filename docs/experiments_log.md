@@ -65,3 +65,22 @@ One entry per experiment. Newest at the bottom. Never delete failed experiments.
   - Training accuracy in `history.csv` is averaged during the epoch with dropout/BatchNorm in training mode, so it is lower than validation accuracy and the train-minus-validation gap (-2.3 pts) is NOT a valid overfitting measure. For the augmentation ablation (issue #8) the train set must be re-evaluated in eval mode.
   - Labels come from filenames; 6.8 % of images contain a second defect class (EXP-001). I checked whether the errors come from those images: **they do not**. The test set has 19 multi-defect images and all 19 were classified correctly; all 6 errors are single-defect images (`patches_160` -> crazing; `pitted_surface_112/_49/_68` -> inclusion; `scratches_34/_73` -> inclusion). So the label-noise explanation proposed in EXP-001 is not supported for this model. With only 19 multi-defect test images this is weak evidence either way.
 - **Conclusion / next step:** the dataset is easy at image level, so even a 98k-parameter model reaches about 98 %. Transfer learning (issue #7) can only add a little headroom; the comparison must use several seeds before claiming a winner. The errors worth inspecting by eye (and later with Grad-CAM, Module 6) are the 5 images predicted as inclusion.
+
+### EXP-007 · 2026-12-04 · Transfer learning vs from-scratch baseline, 3 seeds (issue #7)
+- **Hypothesis:** ImageNet-pretrained ResNet18 and MobileNetV2, fine-tuned end to end, beat the 98k-parameter baseline CNN on the NEU test set.
+- **Setup:** same split for every run (`splits/neu_seed42.json`, 1,259 / 270 / 270, duplicate removed); only the training seed changes (42, 43, 44: weight initialisation of the new layers, batch order). Pretrained models: torchvision ImageNet weights, the 1-channel image repeated to 3 channels, standardised with the train mean/std of our data (not ImageNet statistics), all layers trained, Adam lr 3e-4, batch 32, max 15 epochs, early stopping on validation macro-F1 (patience 5). Baseline: as EXP-006 (lr 1e-3, max 30 epochs, patience 8). No augmentation anywhere. CPU only. Table produced by `python scripts/aggregate_results.py` (`results/classifier_comparison.md`, `.csv`); per-run files in `results/<run>/`. Test set evaluated once per run with best-validation weights.
+- **Result (test accuracy, 270 images, mean ± std over 3 seeds; per-seed values in brackets):**
+
+  | model | parameters | test accuracy % | macro-F1 | test errors per seed | epochs to best val |
+  |---|---|---|---|---|---|
+  | baseline CNN (scratch) | 98,166 | 98.64 ± 0.93 (97.78, 98.52, 99.63) | 0.9865 ± 0.0092 | 6, 4, 1 | 16, 17, 24 |
+  | MobileNetV2 (pretrained) | 2,231,558 | 99.63 ± 0.64 (98.89, 100, 100) | 0.9963 ± 0.0064 | 3, 0, 0 | 1, 2, 1 |
+  | ResNet18 (pretrained) | 11,179,590 | 99.75 ± 0.43 (100, 99.26, 100) | 0.9975 ± 0.0043 | 0, 2, 0 | 7, 4, 8 |
+
+  Total test errors over the three seeds (810 predictions per model): baseline 11, MobileNetV2 3, ResNet18 2. Remaining errors: MobileNetV2 seed 42, scratches -> inclusion (3); ResNet18 seed 43, crazing -> patches (2); the baseline errors were mostly into `inclusion` (EXP-006).
+- **Caveats:**
+  - Only the seed changes; the split is fixed, so variance caused by *which images* are in the test set is not measured. A different split could shift every number by about a point.
+  - With 270 test images one image is 0.37 points, and 3 seeds give a very rough standard deviation.
+  - The pretrained models reach 100 % validation accuracy, so "best epoch" is chosen among ties (the first one wins): MobileNetV2 stopped at epoch 1-2. The validation set no longer discriminates between these models, and the early-stopping choice is partly arbitrary.
+  - The single-seed baseline in EXP-006 (97.78 %) was the lowest of the three baseline seeds, so quoting it alone understated the baseline.
+- **Conclusion / next step:** pretrained models are about one point better than the baseline on average (99.6-99.8 % vs 98.6 %), make fewer errors in most seeds and converge in 1-8 epochs instead of 16-24. That is suggestive but not conclusive given the noise above. ResNet18 vs MobileNetV2 (0.12 points apart) cannot be separated; MobileNetV2 has 5x fewer parameters. The task is nearly saturated at image level, so more interesting questions are robustness (augmentation, issue #8; data efficiency and domain shift, Module 6) rather than another point of accuracy. A stronger claim needs repeated random splits and a significance test. Inference time was not measured.
