@@ -44,3 +44,24 @@ One entry per experiment. Newest at the bottom. Never delete failed experiments.
   - Remove one of the duplicate pair before splitting so identical images cannot land in both train and test.
   - Brightness differs a lot between and within classes, so normalise inputs and avoid augmentations that destroy brightness cues blindly; test brightness/contrast jitter in the augmentation ablation (issue #8).
   - Pitted_surface boxes are very large, so expect low mAP for it in the detector (issue #10).
+
+### EXP-006 · 2026-12-04 · Baseline CNN trained from scratch (issue #6)
+- **Hypothesis:** a small CNN trained from scratch, without augmentation, already separates the six NEU defect classes well; this is the reference for transfer learning (issue #7) and the augmentation ablation (issue #8).
+- **Setup:** `python -m metalvision.train --config configs/baseline_cnn.yaml`. Split `splits/neu_seed42.json`: stratified, seed 42, duplicate `patches_105.jpg` removed, 1,259 train / 270 val / 270 test (45 per class in test). Input 200x200 greyscale, standardised with train mean/std. Model: 4 conv blocks (16-32-64-128 channels, BatchNorm, ReLU, max-pool) + global pooling + dropout 0.3, 98,166 parameters. Adam, lr 1e-3, batch 32, max 30 epochs, early stopping on validation macro-F1 (patience 8). No augmentation. CPU only (PyTorch 2.15 CPU build), 590 s. Test set evaluated once, with the best-validation weights (epoch 16 of 24 run).
+- **Result (test, 270 images):** accuracy **97.8 %** (264/270), macro precision 0.980, macro recall 0.978, **macro-F1 0.978**. Best validation macro-F1 0.985.
+
+  | class | precision | recall | F1 |
+  |---|---|---|---|
+  | crazing | 0.978 | 1.000 | 0.989 |
+  | inclusion | 0.900 | 1.000 | 0.947 |
+  | patches | 1.000 | 0.978 | 0.989 |
+  | pitted_surface | 1.000 | 0.933 | 0.966 |
+  | rolled-in_scale | 1.000 | 1.000 | 1.000 |
+  | scratches | 1.000 | 0.956 | 0.977 |
+
+  The 6 errors: pitted_surface -> inclusion (3), scratches -> inclusion (2), patches -> crazing (1). Files: `results/baseline_cnn/` (`metrics.json`, `history.csv`, `curves.png`, `confusion_matrix.png`).
+- **Caveats:**
+  - One seed and a 270-image test set: one image is 0.37 percentage points, and a rough 95 % interval for 97.8 % is about 95.2-99.2 %. Differences below about 1-2 points between models are not meaningful without more seeds.
+  - Training accuracy in `history.csv` is averaged during the epoch with dropout/BatchNorm in training mode, so it is lower than validation accuracy and the train-minus-validation gap (-2.3 pts) is NOT a valid overfitting measure. For the augmentation ablation (issue #8) the train set must be re-evaluated in eval mode.
+  - Labels come from filenames; 6.8 % of images contain a second defect class (EXP-001). I checked whether the errors come from those images: **they do not**. The test set has 19 multi-defect images and all 19 were classified correctly; all 6 errors are single-defect images (`patches_160` -> crazing; `pitted_surface_112/_49/_68` -> inclusion; `scratches_34/_73` -> inclusion). So the label-noise explanation proposed in EXP-001 is not supported for this model. With only 19 multi-defect test images this is weak evidence either way.
+- **Conclusion / next step:** the dataset is easy at image level, so even a 98k-parameter model reaches about 98 %. Transfer learning (issue #7) can only add a little headroom; the comparison must use several seeds before claiming a winner. The errors worth inspecting by eye (and later with Grad-CAM, Module 6) are the 5 images predicted as inclusion.
