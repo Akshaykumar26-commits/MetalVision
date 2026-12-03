@@ -58,3 +58,55 @@ def make_synthetic_grid(size: int = 200, spacing: int = 40, thickness: int = 3) 
         img[pos : pos + thickness, :] = 40
         img[:, pos : pos + thickness] = 40
     return img
+
+
+def count_intercepts(mask: np.ndarray, n_lines: int = 20, axis: str = "both") -> tuple[int, int]:
+    """Count grain-boundary crossings along straight test lines (Heyn intercept method).
+
+    `mask` is the binary output of `segment` (255 = boundary). Test lines are evenly
+    spaced rows (and columns when axis="both"). Every run of white pixels along a
+    line is ONE boundary crossing, so a boundary that is several pixels thick is
+    still counted once.
+
+    Returns (n_intercepts, total_line_length_px).
+    """
+    if axis not in {"both", "horizontal", "vertical"}:
+        raise ValueError("axis must be 'both', 'horizontal' or 'vertical'")
+    binary = (mask > 0).astype(np.int8)
+    h, w = binary.shape
+    n_intercepts = 0
+    total_length = 0
+
+    def crossings(line: np.ndarray) -> int:
+        # A crossing starts where the line goes from 0 to 1; add one if it starts on a boundary.
+        starts = int(np.count_nonzero(np.diff(line) == 1))
+        return starts + int(line[0] == 1)
+
+    if axis in {"both", "horizontal"}:
+        for r in np.linspace(0, h - 1, n_lines + 2, dtype=int)[1:-1]:
+            n_intercepts += crossings(binary[r, :])
+            total_length += w
+    if axis in {"both", "vertical"}:
+        for c in np.linspace(0, w - 1, n_lines + 2, dtype=int)[1:-1]:
+            n_intercepts += crossings(binary[:, c])
+            total_length += h
+    return n_intercepts, total_length
+
+
+def mean_intercept_length_um(mask: np.ndarray, um_per_px: float, n_lines: int = 20) -> float:
+    """Mean lineal intercept (micrometres) = total test-line length / number of crossings."""
+    n, length_px = count_intercepts(mask, n_lines=n_lines)
+    if n == 0:
+        raise ValueError("no grain boundaries found; check the mask or the threshold")
+    return length_px * um_per_px / n
+
+
+def astm_grain_size_number(mean_intercept_um: float) -> float:
+    """ASTM E112 grain size number G from the mean lineal intercept.
+
+    G = -6.6457 * log10(l_mm) - 3.298, with l in millimetres. Doubling the grain
+    size lowers G by 2.0; a larger G means finer grains.
+    """
+    if mean_intercept_um <= 0:
+        raise ValueError("mean intercept must be positive")
+    return -6.6457 * float(np.log10(mean_intercept_um / 1000.0)) - 3.298
