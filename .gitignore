@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Secrets
+.env
+*.key
+
+# Data and model artefacts (download via scripts, never commit)
+data/
+datasets/
+*.pt
+*.pth
+*.onnx
+runs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Keep small result files
+!results/

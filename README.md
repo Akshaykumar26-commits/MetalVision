@@ -1,0 +1,61 @@
+# MetalVision
+
+**Lightweight, reproducible computer-vision and LLM tooling for steel microstructure and surface-defect inspection.**
+
+> **Research question:** How well can small, reproducible computer-vision models and LLM tooling automate routine steel-microstructure and surface-defect inspection, and where do they fail?
+
+Status: early development. Results below are filled in only from experiments that are logged in [`docs/experiments_log.md`](docs/experiments_log.md).
+
+## Why this project
+
+Grain-size measurement and surface-defect inspection are routine in a steel plant and a metallography lab, and both still depend heavily on manual judgement. This project automates them step by step and measures every step honestly, including failures.
+
+## Modules
+
+| # | Module | Method | Status |
+|---|---|---|---|
+| 1 | Grain-size analyser | OpenCV (CLAHE, Otsu, morphology) + ASTM E112 linear intercept | planned |
+| 2 | Surface-defect classifier | PyTorch transfer learning (ResNet18 / MobileNetV2) on NEU surface-defect data | planned |
+| 3 | Surface-defect detector | YOLOv8n on NEU-DET | planned |
+| 4 | Demo app | Streamlit | planned |
+| 5 | LLM defect-report assistant | Prompted LLM + small RAG, JSON output, guardrails, evaluation harness | planned |
+| 6 | Research extensions | Model comparison, data-efficiency, Grad-CAM, domain shift | planned |
+
+## Results
+
+| Experiment | Metric | Value |
+|---|---|---|
+| Grain size vs ImageJ | mean absolute error (ASTM G) | _to be measured_ |
+| Defect classifier (test set) | accuracy / macro-F1 | _to be measured_ |
+| Defect detector | mAP@0.5 / mAP@0.5:0.95 | _to be measured_ |
+| LLM assistant | JSON validity / hallucination rate | _to be measured_ |
+
+## Repository layout
+
+```
+src/metalvision/   core package (grain, classify, detect, llm, utils)
+configs/           one YAML per experiment
+notebooks/         Colab-ready notebooks
+app/               Streamlit demo
+tests/             pytest tests
+docs/              abstract, methodology, experiments log, related work, limitations
+results/           metrics (JSON/CSV) and figures from logged experiments
+```
+
+## Setup
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Datasets are **not** stored in this repository. Download instructions will live in `docs/datasets.md`.
+
+## Contributing / workflow
+
+Work is tracked in GitHub Issues. Each issue gets its own `feature/<n>-<name>` branch and a pull request that closes it. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE).

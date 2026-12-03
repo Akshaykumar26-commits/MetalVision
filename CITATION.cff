@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "MetalVision: reproducible computer-vision and LLM tooling for steel inspection"
+authors:
+  - family-names: "Aithagani"
+    given-names: "Akshay Kumar"
+repository-code: "https://github.com/Akshaykumar26-commits/MetalVision"
+license: MIT
