@@ -43,3 +43,10 @@ def test_augmentation_keeps_range():
     for _ in range(20):
         y = ds._augment(x)
         assert y.shape == x.shape and float(y.min()) >= 0 and float(y.max()) <= 1
+
+
+def test_pretrained_architectures_output_shape_without_downloading():
+    for name in ("resnet18", "mobilenet_v2"):
+        model = classify.build_model(name, pretrained=False)
+        model.eval()
+        assert model(torch.zeros(2, 1, 200, 200)).shape == (2, len(data.CLASSES))

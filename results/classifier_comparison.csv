@@ -1,0 +1,4 @@
+model,augment,seeds,parameters,test_acc_mean,test_acc_std,test_acc_min,test_acc_max,macro_f1_mean,macro_f1_std,test_errors_per_seed,seconds_mean
+baseline_cnn,False,3,98166,98.64,0.93,97.78,99.63,0.9865,0.0092,"[6, 4, 1]",512
+mobilenet_v2,False,3,2231558,99.63,0.64,98.89,100.0,0.9963,0.0064,"[3, 0, 0]",495
+resnet18,False,3,11179590,99.75,0.43,99.26,100.0,0.9975,0.0043,"[0, 2, 0]",809

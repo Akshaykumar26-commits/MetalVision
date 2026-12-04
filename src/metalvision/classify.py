@@ -91,9 +91,31 @@ class BaselineCNN(nn.Module):
         return self.head(self.features(x))
 
 
-def build_model(name: str, num_classes: int = len(data.CLASSES)) -> nn.Module:
+class GrayToRGB(nn.Module):
+    """Wrap an ImageNet model so it accepts our 1-channel input (the channel is repeated 3 times)."""
+
+    def __init__(self, net: nn.Module):
+        super().__init__()
+        self.net = net
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.net(x.repeat(1, 3, 1, 1))
+
+
+def build_model(name: str, num_classes: int = len(data.CLASSES), pretrained: bool = True) -> nn.Module:
+    """'baseline_cnn' (from scratch), or 'resnet18' / 'mobilenet_v2' (ImageNet weights if pretrained)."""
     if name == "baseline_cnn":
         return BaselineCNN(num_classes)
+    from torchvision import models
+
+    if name == "resnet18":
+        net = models.resnet18(weights=models.ResNet18_Weights.IMAGENET1K_V1 if pretrained else None)
+        net.fc = nn.Linear(net.fc.in_features, num_classes)
+        return GrayToRGB(net)
+    if name == "mobilenet_v2":
+        net = models.mobilenet_v2(weights=models.MobileNet_V2_Weights.IMAGENET1K_V1 if pretrained else None)
+        net.classifier[1] = nn.Linear(net.classifier[1].in_features, num_classes)
+        return GrayToRGB(net)
     raise ValueError(f"unknown model: {name!r}")
 
 
@@ -159,7 +181,7 @@ def run_experiment(cfg: dict) -> dict:
     dl_val = DataLoader(ds_val, batch_size=bs)
     dl_test = DataLoader(ds_test, batch_size=bs)
 
-    model = build_model(cfg["model"]).to(device)
+    model = build_model(cfg["model"], pretrained=bool(cfg.get("pretrained", True))).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=float(cfg.get("lr", 1e-3)), weight_decay=float(cfg.get("weight_decay", 0.0)))
     crit = nn.CrossEntropyLoss()
     epochs = int(cfg.get("epochs", 25))

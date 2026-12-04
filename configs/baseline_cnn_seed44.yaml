@@ -1,0 +1,11 @@
+# Baseline: small CNN trained from scratch, no augmentation (issue #6)
+name: baseline_cnn_seed44
+model: baseline_cnn
+seed: 44
+split_file: splits/neu_seed42.json
+image_size: 200
+augment: false
+batch_size: 32
+lr: 0.001
+epochs: 30
+patience: 8
