@@ -1,0 +1,21 @@
+{
+  "model": "MobileNetV2 (ImageNet-pretrained, fine-tuned on NEU-DET)",
+  "source_run": "mobilenet_v2_seed42",
+  "classes": [
+    "crazing",
+    "inclusion",
+    "patches",
+    "pitted_surface",
+    "rolled-in_scale",
+    "scratches"
+  ],
+  "image_size": 200,
+  "mean": 0.5003192663801025,
+  "std": 0.21146692570696368,
+  "test_accuracy_this_run": 0.9888888888888889,
+  "test_macro_f1_this_run": 0.988876529477197,
+  "n_test": 270,
+  "onnx_max_abs_logit_diff_vs_torch": 1.52587890625e-05,
+  "onnx_prediction_agreement_with_torch": 1.0,
+  "onnx_test_accuracy": 0.9888888888888889
+}

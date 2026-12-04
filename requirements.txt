@@ -10,3 +10,6 @@ scikit-learn
 #   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 torch
 torchvision
+onnxruntime
+# Only to export the model and build the .exe:
+#   pip install onnx onnxscript pyinstaller
