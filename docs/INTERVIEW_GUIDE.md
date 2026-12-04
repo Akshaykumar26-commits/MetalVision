@@ -4,7 +4,7 @@ Everything here comes from this repository. If a number is not in `docs/experime
 
 ## 1. The pitch
 
-**30 seconds.** "I'm a metallurgy student. At the Vizag steel plant I saw that inspection still depends on people judging images by eye. So I built MetalVision, a small toolkit that does two of those jobs with code: it classifies surface defects on hot-rolled steel strip with a CNN, and it estimates grain size from a micrograph using the ASTM linear-intercept method. I measured everything on held-out data, and I log my failed ideas as well as the results."
+**30 seconds.** (Adapt the second sentence to what you really observed at the plant or in your lab work; only say what is true.) "I'm a metallurgy student. In my coursework and at the Vizag steel plant I came across inspection that still depends on people judging images by eye. So I built MetalVision, a small toolkit that does two of those jobs with code: it classifies surface defects on hot-rolled steel strip with a CNN, and it estimates grain size from a micrograph using the ASTM linear-intercept method. I measured everything on held-out data, and I log my failed ideas as well as the results."
 
 **2 minutes: add these four points.**
 1. *Data:* the public NEU-DET set, 1,800 greyscale images, 6 defect types, 300 each. Before training I checked it and found 123 images that contain a second defect type, and one duplicate image, which I removed so it could not sit in both train and test.

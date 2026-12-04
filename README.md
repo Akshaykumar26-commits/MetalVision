@@ -32,6 +32,12 @@ Grain-size measurement and surface-defect inspection are routine in a steel plan
 | Defect detector | mAP@0.5 / mAP@0.5:0.95 | _to be measured_ |
 | LLM assistant | JSON validity / hallucination rate | _to be measured_ |
 
+## Documentation
+
+- [Project documentation](docs/PROJECT_DOCUMENTATION.md) (report-style, with a Word copy [docs/MetalVision_Project_Documentation.docx](docs/MetalVision_Project_Documentation.docx)); Appendix A lists the interview points.
+- [Interview guide](docs/INTERVIEW_GUIDE.md): pitch, demo script, questions and answers.
+- [Experiment log](docs/experiments_log.md): every experiment, including the failed hypotheses.
+
 ## Run the demo
 
 **Easiest (any Windows 10/11 PC, no Python needed):** unzip `MetalVision-demo-win64.zip`, open the `MetalVision` folder, double-click `MetalVision.exe`. The zip is built locally (see below), not published. It contains a few NEU test images for private demonstration only.
