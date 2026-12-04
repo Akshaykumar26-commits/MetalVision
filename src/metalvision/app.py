@@ -60,8 +60,12 @@ class App(tk.Tk):
             text=f"Model: {meta['model']}  |  held-out test accuracy of this model {meta['test_accuracy_this_run'] * 100:.1f}% "
             f"({meta['n_test']} images, one run; 3-run mean 99.6%)",
             padding=8,
+            wraplength=980,
+            justify="left",
         )
         header.pack(fill="x")
+        # Re-wrap the header when the window is resized so it is never cut off.
+        self.bind("<Configure>", lambda e: header.configure(wraplength=max(300, self.winfo_width() - 24)) if e.widget is self else None)
         tabs = ttk.Notebook(self)
         tabs.pack(fill="both", expand=True, padx=8, pady=4)
         self._build_defect_tab(tabs)
