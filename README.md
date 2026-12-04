@@ -17,7 +17,7 @@ Grain-size measurement and surface-defect inspection are routine in a steel plan
 | 1 | Grain-size analyser | OpenCV (CLAHE, Otsu, morphology) + ASTM E112 linear intercept | code done; real-image validation pending |
 | 2 | Surface-defect classifier | PyTorch: baseline CNN, ResNet18 and MobileNetV2 transfer learning on NEU surface-defect data | done (single fixed split; augmentation study next) |
 | 3 | Surface-defect detector | YOLOv8n on NEU-DET | planned |
-| 4 | Demo app | Streamlit | planned |
+| 4 | Offline demo app | Tkinter + ONNX Runtime, packaged as a Windows .exe | done (see Run the demo) |
 | 5 | LLM defect-report assistant | Prompted LLM + small RAG, JSON output, guardrails, evaluation harness | planned |
 | 6 | Research extensions | Model comparison, data-efficiency, Grad-CAM, domain shift | planned |
 
@@ -31,6 +31,29 @@ Grain-size measurement and surface-defect inspection are routine in a steel plan
 | Defect classifier: ResNet18 pretrained (same test set, 3 seeds) | accuracy | 99.8 ± 0.4 % ([EXP-007](docs/experiments_log.md)) |
 | Defect detector | mAP@0.5 / mAP@0.5:0.95 | _to be measured_ |
 | LLM assistant | JSON validity / hallucination rate | _to be measured_ |
+
+## Run the demo
+
+**Easiest (any Windows 10/11 PC, no Python needed):** unzip `MetalVision-demo-win64.zip`, open the `MetalVision` folder, double-click `MetalVision.exe`. The zip is built locally (see below), not published. It contains a few NEU test images for private demonstration only.
+
+**From source:**
+
+```bash
+pip install -r requirements.txt
+python -m metalvision.app
+```
+
+**Build the .exe yourself** (output goes to `C:\MetalVision-build`, outside OneDrive):
+
+```powershell
+python scripts\export_onnx.py                    # trained model -> models/mobilenet_v2_neu.onnx (needs runs/*.pt from training)
+python scripts\make_demo_samples.py              # a few held-out test images -> demo_samples/ (git-ignored)
+powershell -ExecutionPolicy Bypass -File packaging\build.ps1
+powershell -ExecutionPolicy Bypass -File packaging\smoke_test.ps1   # simulates a PC without Python
+powershell -ExecutionPolicy Bypass -File packaging\make_zip.ps1
+```
+
+Command-line checks: `MetalVision.exe --selftest`, `--classify IMAGE --out result.json`, `--grain IMAGE --scale UM_PER_PX`.
 
 ## Repository layout
 

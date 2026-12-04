@@ -27,3 +27,11 @@ Thumbs.db
 
 # Keep small result files
 !results/
+
+# Keep the small deployment model; ignore build output and demo images
+!models/*.onnx
+dist/
+build/
+*.spec.bak
+demo_samples/
+selftest_result.json

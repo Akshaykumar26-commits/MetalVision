@@ -110,3 +110,34 @@ def astm_grain_size_number(mean_intercept_um: float) -> float:
     if mean_intercept_um <= 0:
         raise ValueError("mean intercept must be positive")
     return -6.6457 * float(np.log10(mean_intercept_um / 1000.0)) - 3.298
+
+
+def analyze(image: np.ndarray, um_per_px: float = 1.0, use_clahe: bool = True, n_lines: int = 20) -> dict:
+    """Full pipeline on one micrograph: boundaries -> mean intercept (um) -> ASTM grain size number.
+
+    Returns a dict with the mask, the intercept count, mean_intercept_um and astm_g.
+    Raises ValueError for a non-positive scale or when no boundaries are found.
+    """
+    if um_per_px <= 0:
+        raise ValueError("the scale (um per pixel) must be positive")
+    gray = to_gray(image)
+    mask = segment(preprocess(gray, use_clahe=use_clahe))
+    n, length_px = count_intercepts(mask, n_lines=n_lines)
+    if n == 0:
+        raise ValueError("no grain boundaries found; check the image or the threshold")
+    mean_um = length_px * um_per_px / n
+    return {
+        "mask": mask,
+        "n_intercepts": n,
+        "test_line_length_px": length_px,
+        "mean_intercept_um": mean_um,
+        "astm_g": astm_grain_size_number(mean_um),
+        "boundary_fraction": float((mask > 0).mean()),
+    }
+
+
+def overlay(image: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """BGR copy of the image with detected boundaries painted red."""
+    bgr = cv2.cvtColor(to_gray(image), cv2.COLOR_GRAY2BGR)
+    bgr[mask > 0] = (0, 0, 255)
+    return bgr
